@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>交易明细</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            width: 1080px;
+            height: 2340px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            /* background-color: #f5f5f5; */
+            overflow: hidden;
+            position: relative;
+            margin: 0 auto;
+            background-color: #E8E9ED;
+        }
+        
+        /* Status Bar */
+        .status-bar {
+            position: fixed;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 1080px;
+            height: 120px;
+            background-color: #000;
+            color: #fff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 40px;
+            z-index: 1000;
+        }
+        
+        .status-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            font-size: 40px;
+            font-weight: 500;
+        }
+        
+        .status-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 34px;
+        }
+        
+        .status-icons {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        
+        .battery {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .battery-icon {
+            width: 65px;
+            height: 32px;
+            border: 3px solid #fff;
+            border-radius: 6px;
+            position: relative;
+            padding: 3px;
+        }
+        
+        .battery-icon::after {
+            content: '';
+            position: absolute;
+            right: -6px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 4px;
+            height: 12px;
+            background-color: #fff;
+            border-radius: 0 2px 2px 0;
+        }
+        
+        .battery-fill {
+            width: 68%;
+            height: 100%;
+            background-color: #fff;
+            border-radius: 3px;
+        }
+        
+        /* Header */
+        .header {
+            position: fixed;
+            top: 120px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 1080px;
+            height: 120px;
+            background-color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 60px;
+            z-index: 999;
+        }
+        
+        .back-arrow {
+            position: absolute;
+            left: 60px;
+            width: 50px;
+            height: 50px;
+            cursor: pointer;
+        }
+        
+        .header-title {
+            font-size: 50px;
+            font-weight: 500;
+            color: #000;
+        }
+        
+        /* Content */
+        .content {
+            padding-top: 240px;
+            padding-bottom: 200px;
+            
+        }
+        
+        .section {
+            margin-top: 25px;
+            background-color: #fff;
+            padding: 55px 60px;
+            border-bottom: 1px solid #e8e8e8;
+            margin-bottom: 0;
+        }
+        .transaction-section {
+            text-align: left;
+            margin-bottom: 25px;
+        }
+        .amount-section {
+            text-align: left;
+            margin-bottom: 25px;
+        }
+
+        
+        
+        .label {
+            font-size: 38px;
+            color: #232323;
+            margin-bottom: 25px;
+            font-weight: 550;
+            text-align: left;
+        }
+        
+        .amount {
+            font-size: 65px;
+            font-weight: 600;
+            color: #000;
+            text-align: left;
+        }
+        
+        .detail-row {
+            display: flex;
+            justify-content: flex-start;
+            align-items: center;
+            padding: 0 60px;
+            height: 120px;
+            background-color: #fff;
+            border-bottom: 1px solid #e8e8e8;
+            gap: 120px;
+        }
+        
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+        
+        .detail-label {
+            font-size: 35px;
+            color: #666;
+            text-align: left;
+            min-width: 200px;
+            flex-shrink: 0;
+        }
+        
+        .detail-value {
+            font-size: 35px;
+            color: #333;
+            font-weight: 650;
+            text-align: left;
+            flex: 1;
+        }
+        
+        .card-number {
+            letter-spacing: 2px;
+        }
+        
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 1080px;
+            height: 140px;
+            background-color: #F6F6F8;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .nav-icon {
+            width: 60px;
+            height: 60px;
+            cursor: pointer;
+            opacity: 0.6;
+        }
+        .nav-icon-back {
+            width: 50px;
+            height: 50px;
+            cursor: pointer;
+            opacity: 0.6;
+        }
+        .nav-icon:hover {
+            opacity: 0.8;
+        }
+        
+        /* Icons */
+        .icon-signal::before {
+            content: '📶';
+        }
+        
+        .icon-bluetooth::before {
+            content: '␣';
+            font-size: 30px;
+        }
+        
+        .icon-mute::before {
+            content: '🔇';
+        }
+        
+        .icon-5g::before {
+            content: '5G';
+            font-size: 30px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <!-- Status Bar -->
+    <div class="status-bar">
+        <div class="status-left">
+            <span>11:21</span>
+            <span style="font-size: 50px;">⏰</span>
+        </div>
+        <div class="status-right">
+            <div class="status-icons">
+                <span class="icon-bluetooth"></span>
+                <span class="icon-mute"></span>
+                <span style="font-size: 32px;">HD</span>
+                <span class="icon-signal"></span>
+                <span style="font-size: 32px;">HD</span>
+                <span class="icon-5g"></span>
+            </div>
+            <div class="battery">
+                <span>68%</span>
+                <div class="battery-icon">
+                    <div class="battery-fill"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Header -->
+    <div class="header">
+        <img src="icons/back.png" alt="Back" class="back-arrow">
+        <h1 class="header-title">明细</h1>
+    </div>
+    
+    <!-- Content -->
+    <div class="content">
+        <!-- Amount Section -->
+        <div class="section">
+            <div class="label">支出金额（人民币元）</div>
+            <div class="amount">16,154.58</div>
+        </div>
+        
+        <!-- Transaction Details -->
+        <div class="detail-row transaction-section">
+            <span class="detail-label">交易日期</span>
+            <span class="detail-value">2025/08/18</span>
+        </div>
+        
+        <div class="detail-row">
+            <span class="detail-label">信用卡卡号</span>
+            <span class="detail-value card-number">4662 ****** 1629</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">交易描述</span>
+            <span class="detail-value">COPYRIGHT CLEARANCEUSA(美元2,245.50)</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">记账日期</span>
+            <span class="detail-value">2025/08/20</span>
+        </div>
+    </div>
+    
+    <!-- Bottom Navigation -->
+    <div class="bottom-nav">
+        <img src="icons/navicon.png" alt="Menu" class="nav-icon">
+        <img src="icons/nav_mid.png" alt="Home" class="nav-icon">
+        <img src="icons/back.png" alt="Back" class="nav-icon-back">
+    </div>
+</body>
+</html> 
